@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/app/lib/supabaseAdmin';
 import { verifyAdminToken, enforceAdminRateLimit } from '@/app/lib/admin-auth';
+import { revalidateTag } from 'next/cache';
+import { CATALOG_TAG } from '@/app/lib/catalog';
 
 // PATCH: Toplu ürün durumu güncelle
 export async function PATCH(request: NextRequest) {
@@ -58,6 +60,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     return NextResponse.json({
       success: true,
       message: `${data?.length || 0} ürün başarıyla güncellendi`,
