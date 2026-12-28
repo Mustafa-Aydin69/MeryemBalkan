@@ -1,10 +1,12 @@
 ﻿import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Erzincan Gelinlik Kiralama | Özel Dikim Gelinlik – Meryem Balkan",
+export const metadata: Metadata = pageMetadata({
+  title: "Erzincan Gelinlik Kiralama | Özel Dikim Gelinlik",
   description:
     "Erzincan'da gelinlik kiralama hizmeti sunan Meryem Balkan Tasarım Atölyesi, özel dikim ve kişiye özel gelinlik tasarımlarıyla düğün gününüzü unutulmaz kılar.",
-};
+  path: "/erzincan-gelinlik-kiralama",
+});
 
 export default function GelinlikPage() {
   return (

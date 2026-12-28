@@ -5,6 +5,7 @@ import LoginModal from '../../components/LoginModal';
 import { addToCart } from '../../utils/cartUtils';
 import { motion } from "framer-motion";
 import CustomCalendar from '../../components/CustomCalendar';
+import type { ProductDetailProduct, RelatedProduct } from '../../lib/catalog';
 
 // Cloudflare R2 URL oluşturma (Portfolio sayfasıyla uyumlu)
 const getR2BaseUrl = () => {
@@ -104,31 +105,8 @@ const getColorCode = (colorName: string): string => {
   return '#9CA3AF';
 };
 
-interface Product {
-  id: number;
-  title: string;
-  collection: string;
-  year: string;
-  price: number;
-  description: string;
-  features: string[];
-  size: string[];
-  colors: string[];
-  images: string[];
-  category: string;
-}
-
-interface RelatedProduct {
-  id: number;
-  title: string;
-  collection: string;
-  price: number;
-  images: string;
-  slug: string;
-}
-
 interface ProductDetailProps {
-  product: Product | null;
+  product: ProductDetailProduct;
   relatedProducts: RelatedProduct[];
   disabledDates: string[]; // ISO string formatında
 }
@@ -205,10 +183,8 @@ export default function ProductDetail({
     window.addEventListener('cartUpdated', checkCartItems);
 
     // Favori durumu
-    if (product) {
-      const savedFavs: number[] = JSON.parse(localStorage.getItem('favorites') || '[]');
-      setIsFavorite(savedFavs.includes(product.id));
-    }
+    const savedFavs: number[] = JSON.parse(localStorage.getItem('favorites') || '[]');
+    setIsFavorite(savedFavs.includes(product.id));
 
     return () => {
       window.removeEventListener('storage', checkCartItems);
@@ -242,9 +218,9 @@ export default function ProductDetail({
       if (e.key === 'Escape') {
         closeFullscreen();
       } else if (e.key === 'ArrowLeft') {
-        setCurrentImageIndex((prev) => prev === 0 ? product!.images.length - 1 : prev - 1);
+        setCurrentImageIndex((prev) => prev === 0 ? product.images.length - 1 : prev - 1);
       } else if (e.key === 'ArrowRight') {
-        setCurrentImageIndex((prev) => prev === product!.images.length - 1 ? 0 : prev + 1);
+        setCurrentImageIndex((prev) => prev === product.images.length - 1 ? 0 : prev + 1);
       }
     };
 
@@ -289,10 +265,9 @@ export default function ProductDetail({
         el.removeEventListener('touchmove', handleTouchMove);
       }
     };
-  }, [fullscreen, product!.images.length]);
+  }, [fullscreen, product.images.length]);
 
   const toggleFavorite = () => {
-    if (!product) return;
     const savedFavs: number[] = JSON.parse(localStorage.getItem('favorites') || '[]');
     const adding = !isFavorite;
     const newFavs = adding
@@ -311,7 +286,7 @@ export default function ProductDetail({
     // Mobil: native share sheet
     if (navigator.share) {
       try {
-        await navigator.share({ title: `Meryem Balkan - ${product?.title}`, url });
+        await navigator.share({ title: `Meryem Balkan - ${product.title}`, url });
         return;
       } catch {
         // Kullanıcı iptal etti, bir şey yapma
@@ -341,8 +316,6 @@ export default function ProductDetail({
   };
 
   const handleAddToCart = () => {
-    if (!product) return;
-
     if (!selectedSize || !selectedColor || !date) {
       setNotification({
         message: 'Lütfen tüm alanları doldurun.',
@@ -400,19 +373,6 @@ export default function ProductDetail({
 
   const showNavBackground = isClient && scrollY > 200;
 
-  if (!product) {
-    return (
-      <div className={`min-h-screen flex items-center justify-center ${isDarkMode ? 'bg-gray-900 text-white' : 'bg-white text-black'}`}>
-        <div className="text-center">
-          <p className="mb-4">Ürün bulunamadı</p>
-          <Link href="/portfolio" className="text-blue-500 hover:underline">
-            Elbise koleksiyonuna dön
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className={`min-h-screen transition-colors duration-300 ${isDarkMode ? 'dark bg-gray-900' : 'bg-white'}`}>
       {/* Navigation */}
@@ -429,7 +389,7 @@ export default function ProductDetail({
             </button>
 
             <div className="text-center flex-1">
-              <h1 className={`text-base sm:text-lg md:text-xl font-light tracking-[0.2em] sm:tracking-[0.3em] font-serif transition-colors italic break-words ${showNavBackground ? (isDarkMode ? 'text-white' : 'text-black') : 'text-white'}`}>MERYEM BALKAN</h1>
+              <p className={`text-base sm:text-lg md:text-xl font-light tracking-[0.2em] sm:tracking-[0.3em] font-serif transition-colors italic break-words ${showNavBackground ? (isDarkMode ? 'text-white' : 'text-black') : 'text-white'}`}>MERYEM BALKAN</p>
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-4">
@@ -757,7 +717,7 @@ export default function ProductDetail({
               <div>
                 <h1 className={`text-xl sm:text-2xl md:text-3xl font-light tracking-wide mb-1 sm:mb-2 ${isDarkMode ? 'text-white' : 'text-black'}`}>{product.title}</h1>
 
-                <p className={`text-lg sm:text-xl md:text-2xl font-medium ${isDarkMode ? 'text-white' : 'text-black'}`}>{product.price.toLocaleString('tr-TR')} ₺</p>
+                <p className={`text-lg sm:text-xl md:text-2xl font-medium ${isDarkMode ? 'text-white' : 'text-black'}`}>{product.priceLabel}</p>
                 <p className={`text-xs sm:text-sm mt-1.5 sm:mt-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Vergi dahil. Kargo ücreti ödeme sırasında hesaplanır.</p>
               </div>
 
@@ -1094,7 +1054,7 @@ export default function ProductDetail({
                       {item.title}
                     </h3>
                     <p className={`text-sm font-light ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
-                      {item.price.toLocaleString("tr-TR")} ₺
+                      {item.price}
                     </p>
                   </Link>
                 </motion.div>

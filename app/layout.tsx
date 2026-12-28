@@ -6,6 +6,7 @@ import CookieBanner from "./components/CookieBanner";
 import MobileBottomNav from "./components/MobileBottomNav";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import { Toaster } from "sonner";
+import { SITE_URL } from "./lib/seo";
 
 const pacifico = Pacifico({
   weight: "400",
@@ -25,6 +26,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Meryem Balkan | Gelinlik ve Abiye Kiralama",
     template: "%s | Meryem Balkan",
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
     title: "Erzincan Gelinlik ve Abiye Kiralama | Meryem Balkan",
     description:
       "Erzincan'da özel dikim gelinlik ve abiye kiralama hizmeti.",
-    url: "https://meryembalkan.com.tr",
+    images: ["/images/paylasim.jpg"],
     siteName: "Meryem Balkan",
     locale: "tr_TR",
     type: "website",
@@ -82,7 +84,7 @@ export default function RootLayout({
               "@type": "WebSite",
               name: "Meryem Balkan",
               alternateName: "Meryem Balkan Gelinlik ve Abiye Kiralama",
-              url: "https://www.meryembalkan.com.tr"
+              url: "https://meryembalkan.com.tr"
             }),
           }}
         />
@@ -95,8 +97,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "Meryem Balkan",
-              url: "https://www.meryembalkan.com.tr",
-              logo: "https://www.meryembalkan.com.tr/images/Anasayfa/Meryem_Balkan_Logo.jpg"
+              url: "https://meryembalkan.com.tr",
+              logo: "https://meryembalkan.com.tr/images/Anasayfa/Meryem_Balkan_Logo.jpg"
             }),
           }}
         />
@@ -109,7 +111,7 @@ export default function RootLayout({
               "@type": "BridalShop",
               name: "Meryem Balkan Tasarım Atölyesi",
               image: "https://meryembalkan.com.tr/images/Anasayfa/Meryem_Balkan_Logo.jpg",
-              url: "https://www.meryembalkan.com.tr",
+              url: "https://meryembalkan.com.tr",
               telephone: "05437223746",
               address: {
                 "@type": "PostalAddress",

@@ -79,7 +79,8 @@ const report = responses.map((response) => {
   if (MISSING.includes(response.path)) {
     return [response.path, [
       ...(response.status === 404 ? [] : [`status ${response.status}`]),
-      ...(page.body.includes('Sayfa bulunamadı') ? [] : ['no Turkish 404 text']),
+      // The title, not the text: for a missing product Next sends the text only to the browser.
+      ...(page.titles[0]?.startsWith('Sayfa bulunamadı') ? [] : ['no Turkish 404 title']),
     ]];
   }
 
