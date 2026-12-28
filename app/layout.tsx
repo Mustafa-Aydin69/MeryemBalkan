@@ -5,6 +5,7 @@ import PageTransition from "./components/PageTransition";
 import CookieBanner from "./components/CookieBanner";
 import MobileBottomNav from "./components/MobileBottomNav";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
+import ThemeSync from "./components/ThemeSync";
 import { Toaster } from "sonner";
 import { SITE_URL } from "./lib/seo";
 import { themeScript } from "./lib/themeScript";
@@ -131,6 +132,7 @@ export default function RootLayout({
           }}
         />
 
+        <ThemeSync />
         <ServiceWorkerRegister />
         <PageTransition />
         {children}
