@@ -35,6 +35,8 @@ const products = [
   product(8, 'Hidden', 'Abiye', '9000', { status: 'Yayında Değil' }),
 ];
 
+const instagramPosts = [1, 2, 3].map((id) => ({ id, image_path: `insta-${id}.webp`, instagram_link: null, sort_order: id }));
+
 let failing = false;
 
 const FILTERS = {
@@ -76,6 +78,7 @@ const server = createServer((request, response) => {
     if (!request.headers.accept?.includes('vnd.pgrst.object')) return reply(200, rows);
     return rows.length === 1 ? reply(200, rows[0]) : reply(406, { message: 'no rows', code: 'PGRST116' });
   }
+  if (pathname === '/rest/v1/instagram_feed') return reply(200, instagramPosts);
   if (pathname.startsWith('/rest/v1/')) return reply(200, []);
   return reply(404, { message: 'unknown path' });
 });
