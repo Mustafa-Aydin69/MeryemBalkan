@@ -126,13 +126,15 @@ const readProductPageData = unstable_cache(
       .limit(1));
     if (!row) return null;
 
-    const related = rowsOrThrow(await supabase
+    // Only an extra below the product: when it cannot be read, the product must
+    // still be shown, so the error is not thrown here.
+    const { data: related } = await supabase
       .from('urunler')
       .select('id, title, collection, price, images')
       .eq('category', row.category)
       .eq('status', 'Yayında')
       .neq('id', id)
-      .limit(4));
+      .limit(4);
 
     return {
       product: {
@@ -150,7 +152,7 @@ const readProductPageData = unstable_cache(
         colors: orDefault(row.colors, ['Siyah', 'Lacivert']),
         images: orDefault(row.images?.map(mediaUrl), [mediaUrl(undefined)]),
       },
-      relatedProducts: related.map((item) => ({
+      relatedProducts: (related ?? []).map((item) => ({
         id: item.id,
         slug: createSlug(item.id, item.title),
         title: item.title,

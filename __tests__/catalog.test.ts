@@ -110,6 +110,15 @@ describe('getProductPageData', () => {
     });
   });
 
+  it('still shows the product when only its related products cannot be read', async () => {
+    fetchMock
+      .mockImplementationOnce(() => answer([row]))
+      .mockImplementation(() => answer({ message: 'down', code: 'XX000' }, 500));
+    const data = await getProductPageData('62');
+    expect(data?.product.id).toBe(62);
+    expect(data?.relatedProducts).toEqual([]);
+  });
+
   it('returns null for a product that is not published', async () => {
     fetchMock.mockImplementationOnce(() => answer([]));
     expect(await getProductPageData('8')).toBeNull();
