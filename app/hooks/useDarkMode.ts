@@ -1,35 +1,29 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useSyncExternalStore } from 'react';
+
+// The dark class on <html> is the single source of truth. themeScript sets it
+// before the first paint; every page and the bottom menu only read it.
+const root = () => document.documentElement;
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(root(), { attributes: true, attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+
+function toggleTheme() {
+  const dark = root().classList.toggle('dark');
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+
+const noSubscription = () => () => {};
 
 export function useDarkMode() {
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light') {
-      setIsDarkMode(false);
-      document.documentElement.classList.remove('dark');
-    } else if (saved === 'dark') {
-      setIsDarkMode(true);
-      document.documentElement.classList.add('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setIsDarkMode(prefersDark);
-      document.documentElement.classList.toggle('dark', prefersDark);
-    }
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      localStorage.setItem('theme', next ? 'dark' : 'light');
-      return next;
-    });
-  }, []);
+  // The last argument is the value used for the server HTML and for the first
+  // browser render. Both have to match, otherwise React discards the HTML.
+  const isDarkMode = useSyncExternalStore(subscribe, () => root().classList.contains('dark'), () => true);
+  const isClient = useSyncExternalStore(noSubscription, () => true, () => false);
 
   return { isDarkMode, isClient, toggleTheme };
 }

@@ -7,6 +7,7 @@ import MobileBottomNav from "./components/MobileBottomNav";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import { Toaster } from "sonner";
 import { SITE_URL } from "./lib/seo";
+import { themeScript } from "./lib/themeScript";
 
 const pacifico = Pacifico({
   weight: "400",
@@ -75,6 +76,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${pacifico.variable} antialiased min-h-screen bg-white dark:bg-gray-900`}
       >
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Website Schema */}
         <script
           type="application/ld+json"

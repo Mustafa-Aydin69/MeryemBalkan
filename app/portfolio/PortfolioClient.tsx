@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LoginModal from '../components/LoginModal';
 import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { useDarkMode } from '../hooks/useDarkMode';
 import type { CatalogItem } from '../lib/catalog';
 
 const getR2BaseUrl = () => {
@@ -34,8 +35,7 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [scrollY, setScrollY] = useState(0);
-  const [isClient, setIsClient] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, isClient, toggleTheme } = useDarkMode();
   const [visibleProducts, setVisibleProducts] = useState(new Set());
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [hasCartItems, setHasCartItems] = useState(false);
@@ -75,24 +75,6 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
     .sort(sortBy === 'newest' ? () => 0 : byPrice(sortBy === 'price-asc' ? 1 : -1));
 
   useEffect(() => {
-    setIsClient(true);
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-      setIsDarkMode(false);
-      document.documentElement.classList.remove('dark');
-    } else if (savedTheme === 'dark') {
-      setIsDarkMode(true);
-      document.documentElement.classList.add('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setIsDarkMode(prefersDark);
-      if (prefersDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
     // Favorileri yükle
     const savedFavs: number[] = JSON.parse(localStorage.getItem('favorites') || '[]');
     setFavorites(new Set(savedFavs));
@@ -250,19 +232,6 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
       localStorage.setItem('favorites', JSON.stringify(Array.from(next)));
       return next;
     });
-  };
-
-  const toggleTheme = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-
-    if (newDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
   };
 
   const showNavBackground = isClient && scrollY > 200;

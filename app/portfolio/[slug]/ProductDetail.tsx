@@ -5,6 +5,7 @@ import LoginModal from '../../components/LoginModal';
 import { addToCart } from '../../utils/cartUtils';
 import { motion } from "framer-motion";
 import CustomCalendar from '../../components/CustomCalendar';
+import { useDarkMode } from '../../hooks/useDarkMode';
 import type { ProductDetailProduct, RelatedProduct } from '../../lib/catalog';
 
 // Cloudflare R2 URL oluşturma (Portfolio sayfasıyla uyumlu)
@@ -124,8 +125,7 @@ export default function ProductDetail({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [scrollY, setScrollY] = useState(0);
-  const [isClient, setIsClient] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, isClient, toggleTheme } = useDarkMode();
   const [showSizeImage, setShowSizeImage] = useState(false);
   const [showCalendarInfo, setShowCalendarInfo] = useState(false);
   const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
@@ -154,24 +154,6 @@ export default function ProductDetail({
   }, [disabledDatesStr]);
 
   useEffect(() => {
-    setIsClient(true);
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-      setIsDarkMode(false);
-      document.documentElement.classList.remove('dark');
-    } else if (savedTheme === 'dark') {
-      setIsDarkMode(true);
-      document.documentElement.classList.add('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setIsDarkMode(prefersDark);
-      if (prefersDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
     const checkCartItems = () => {
       const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
       setCartItemCount(cartItems.length);
@@ -300,18 +282,6 @@ export default function ProductDetail({
       setTimeout(() => setNotification(null), 2000);
     } catch {
       setShowShareMenu(prev => !prev);
-    }
-  };
-
-  const toggleTheme = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    if (newDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
     }
   };
 

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
+import { useDarkMode } from '../hooks/useDarkMode';
 
 // Gelinlik/abiye silüeti — askılık + dar bodis + geniş etek + sparkle'lar
 const WeddingDressIcon = ({ active }: { active: boolean }) => (
@@ -31,23 +32,10 @@ const WeddingDressIcon = ({ active }: { active: boolean }) => (
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode } = useDarkMode();
   const [cartCount, setCartCount] = useState(0);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
-
-  // Tema takibi
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    setIsDarkMode(savedTheme !== 'light');
-
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Sepet sayısı takibi
   useEffect(() => {
