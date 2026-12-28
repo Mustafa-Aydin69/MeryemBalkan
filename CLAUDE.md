@@ -118,6 +118,20 @@ Flow: email + şifre (Supabase Auth) → FCM push (telefon onayı) → number-ma
 
 `/api/check-conflict`, `/api/payment/create`, and `processPayment.ts` all use `orders_items` with `BLOCKING_STATUSES = ['Hazırlanıyor', 'Kirada']` and a ±7-day date window around the event date. All three must stay consistent with each other.
 
+### Server rendering and page metadata
+
+Public pages must be readable without JavaScript: a thin server `page.tsx` reads the data and sets the metadata, the screen itself is a client component (`HomeClient.tsx`, `PortfolioClient.tsx`, `ProductDetail.tsx`). Never return `null` before hydration, that empties the page for Google.
+
+- `app/lib/catalog.ts` — the only place that reads published products for public pages. A database error throws (500, or the last good page stays); it must never look like "no products" or 404. Titles are returned exactly as stored, because booked dates and orders are matched by title. Import only its types in client components.
+- `app/lib/seo.ts` — `pageMetadata()` for every public page, `noIndex` for private ones, `productMetadata()` and `productJsonLd()` for products. Next replaces a parent's `openGraph` instead of merging it, so do not write metadata by hand. Client pages get theirs from a sibling `layout.tsx`.
+
+| Data | Cached | Refreshed by |
+|------|--------|--------------|
+| Product list, product pages, sitemap | 60 s, tag `catalog` | `revalidateTag(CATALOG_TAG, { expire: 0 })` in every admin route that writes to `urunler` |
+| Booked dates on the product page | never | read on every request |
+
+Check a running site: `node scripts/check-seo.mjs http://localhost:3000` (exit code 1 on any failure). To build without the live database, run `node scripts/fake-supabase.mjs` and point `.env.local` at `http://127.0.0.1:54400`; its product names are the ones in the script.
+
 ### Image storage
 
 Product images are on Cloudflare R2. Base URL: `NEXT_PUBLIC_R2_PUBLIC_BASE_URL` / `NEXT_PUBLIC_R2_BUCKET_NAME`. Upload/delete goes through `/api/admin/storage` and `/api/images/delete`.
@@ -155,10 +169,14 @@ The fullscreen viewer supports zoom and pan:
 
 ### Dark / light mode
 
-Every client page manages its own `isDarkMode` state, initialized in the first `useEffect`. Priority order: saved localStorage preference → system `prefers-color-scheme` → dark as ultimate fallback. Toggle writes `'dark'` or `'light'` to localStorage explicitly.
+The `dark` class on `<html>` is the single source of truth (Tailwind `darkMode: 'class'`). `app/lib/themeScript.ts` sets it before the first paint: saved localStorage preference, then system `prefers-color-scheme`. New pages read it with `useDarkMode()` from `app/hooks/useDarkMode.ts`; its toggle writes `'dark'` or `'light'` to localStorage.
+
+The server HTML is always drawn dark; the white logo screen (`PageTransition`) hides it from light-theme visitors until hydration. If that screen is ever removed, turn the `isDarkMode ? … : …` colors into `dark:` classes first.
+
+Older pages still carry their own copy, which writes the same class:
 
 ```ts
-// Pattern used in every page
+// Older pages only; use useDarkMode() in new ones
 useEffect(() => {
   setIsClient(true);
   const savedTheme = localStorage.getItem('theme');
@@ -218,8 +236,8 @@ Hakkımızda · İletişime Geç · Gizlilik Politikası · KVKK · Aydınlatma 
 
 | Route | File | Notes |
 |-------|------|-------|
-| `/` | `app/page.tsx` | Home — hero, featured products, typing animation |
-| `/portfolio` | `app/portfolio/page.tsx` | Product grid with category filter |
+| `/` | `app/HomeClient.tsx` | Home — hero, featured products, typing animation |
+| `/portfolio` | `app/portfolio/PortfolioClient.tsx` | Product grid with category filter |
 | `/portfolio/[slug]` | `app/portfolio/[slug]/ProductDetail.tsx` | Product detail; swipe on mobile, fullscreen viewer, color/size/date selection |
 | `/sepet` | `app/sepet/page.tsx` | Cart page |
 | `/checkout` | `app/checkout/page.tsx` | Checkout form + Iyzico redirect |

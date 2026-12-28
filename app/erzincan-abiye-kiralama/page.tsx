@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Erzincan Abiye Kiralama | Özel Tasarım Abiye – Meryem Balkan",
+export const metadata: Metadata = pageMetadata({
+  title: "Erzincan Abiye Kiralama | Özel Tasarım Abiye",
   description:
     "Erzincan'da abiye kiralama hizmeti sunan Meryem Balkan Tasarım Atölyesi, düğün, nişan ve özel geceler için zarif ve şık abiye seçenekleri sunar.",
-};
+  path: "/erzincan-abiye-kiralama",
+});
 
 export default function ErzincanAbiyeKiralamaPage() {
   return (

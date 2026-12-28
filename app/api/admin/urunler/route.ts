@@ -8,6 +8,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/app/lib/supabaseAdmin';
 import { S3Client, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { verifyAdminToken, enforceAdminRateLimit } from '@/app/lib/admin-auth';
+import { revalidateTag } from 'next/cache';
+import { CATALOG_TAG } from '@/app/lib/catalog';
 
 // R2 Client oluştur
 function getR2Client() {
@@ -92,6 +94,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     return NextResponse.json({ data });
   } catch (error: any) {
     console.error('POST /api/admin/urunler error:', error);
@@ -137,6 +140,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     return NextResponse.json({ data });
   } catch (error: any) {
     console.error('PUT /api/admin/urunler error:', error);
@@ -213,6 +217,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('DELETE /api/admin/urunler error:', error);

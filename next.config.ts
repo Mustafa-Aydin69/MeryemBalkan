@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Otherwise Next may stream the title of the dynamic product pages to the end
+  // of the body, where readers without JavaScript do not look for it.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       { hostname: 'cdn.meryembalkan.com.tr' },

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Nişanlık Kiralama | Özel Tasarım Nişanlık Modelleri – Meryem Balkan",
+export const metadata: Metadata = pageMetadata({
+  title: "Nişanlık Kiralama | Özel Tasarım Nişanlık Modelleri",
   description:
     "Nişanlık kiralama için Meryem Balkan Tasarım Atölyesi; nişan töreniniz için romantik ve zarif nişanlık modelleri, prova ve kişiye özel düzenleme hizmeti.",
-};
+  path: "/nisanlik-kiralama",
+});
 
 export default function NisanlikKiralamaPage() {
   return (

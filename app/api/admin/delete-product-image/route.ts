@@ -32,6 +32,8 @@ function getR2Client() {
 }
 
 import { verifyAdminToken, enforceAdminRateLimit } from '@/app/lib/admin-auth';
+import { revalidateTag } from 'next/cache';
+import { CATALOG_TAG } from '@/app/lib/catalog';
 
 // POST: Atomik resim silme (R2 + DB)
 export async function POST(request: NextRequest) {
@@ -116,6 +118,7 @@ export async function POST(request: NextRequest) {
       }, { status: 500 });
     }
 
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     return NextResponse.json({ 
       success: true, 
       message: 'Resim başarıyla silindi',
