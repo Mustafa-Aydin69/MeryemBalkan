@@ -419,7 +419,7 @@ export default function Checkout() {
 
   const storeAddress = {
     name: "Meryem Balkan Atölye",
-    fullAddress: "Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan",
+    fullAddress: "Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan",
     mail: "meryembalkantasarimatolye@gmail.com"
   };
 

@@ -363,7 +363,7 @@ export default function Iletisim() {
                     <h4 className={`font-medium mb-2 text-sm sm:text-base transition-colors ${isDarkMode ? 'text-white' : 'text-black'}`}>ATÖLYE ADRESİ</h4>
                     <p className={`leading-relaxed text-xs sm:text-sm transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
                       Atatürk Mahallesi<br />
-                      Muhsin Yazıcıoğlu Caddesi No: 15/B<br />
+                      Zübeyde Hanım Caddesi No: 5/B<br />
                       Merkez / Erzincan
                     </p>
                   </div>
@@ -411,7 +411,7 @@ export default function Iletisim() {
           <h3 className={`text-xl sm:text-2xl font-light tracking-wide mb-6 sm:mb-8 text-center transition-colors ${isDarkMode ? 'text-white' : 'text-black'}`}>KONUM</h3>
           <div className="relative h-64 sm:h-80 lg:h-96 bg-gray-200">
             <iframe
-              src="https://www.google.com/maps?q=Atatürk+Mahallesi+Muhsin+Yazıcıoğlu+Caddesi+No:+15/B+Merkez+Erzincan&output=embed"
+              src="https://www.google.com/maps?q=Atatürk+Mahallesi+Zübeyde+Hanım+Caddesi+No:+5/B+Merkez+Erzincan&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0 }}

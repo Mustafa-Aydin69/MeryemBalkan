@@ -188,7 +188,7 @@ export default function KiralamaSozlesmesi() {
             <section>
               <h2 className={sh}>10. İLETİŞİM</h2>
               <p className={body}>Meryem Balkan Moda Tasarımı</p>
-              <p className={body}>Adres: Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan</p>
+              <p className={body}>Adres: Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan</p>
               <p className={body}>E-posta: meryembalkantasarimatolye@gmail.com</p>
               <p className={body}>Çalışma Saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–16:00</p>
             </section>

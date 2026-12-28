@@ -113,7 +113,7 @@ export default function RootLayout({
               telephone: "05437223746",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "Atatürk, Muhsin Yazıcıoğlu Cd. No: 15/B",
+                streetAddress: "Atatürk, Zübeyde Hanım Cd. No: 5/B",
                 addressLocality: "Erzincan",
                 postalCode: "24100",
                 addressCountry: "TR"

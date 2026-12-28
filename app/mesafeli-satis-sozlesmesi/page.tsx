@@ -85,7 +85,7 @@ export default function MesafeliSatisSozlesmesi() {
           <div className="space-y-10">
             <section>
               <h2 className={sh}>1- TARAFLAR VE KONU</h2>
-              <p className={body}>İşbu Genel Kiralama Şartları ile, merkezi &quot;Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No:15/B Merkez ERZİNCAN&quot; adresinde bulunan Meryem Balkan Tasarım Atölyesi tarafından sağlanan kiralama hizmeti ile ilgili tabi olunan şart ve hükümler düzenlenmiştir.</p>
+              <p className={body}>İşbu Genel Kiralama Şartları ile, merkezi &quot;Atatürk Mahallesi, Zübeyde Hanım Caddesi No:5/B Merkez ERZİNCAN&quot; adresinde bulunan Meryem Balkan Tasarım Atölyesi tarafından sağlanan kiralama hizmeti ile ilgili tabi olunan şart ve hükümler düzenlenmiştir.</p>
               <p className={`${body} mt-3`}>Kiralanan eşya &quot;ÜRÜN&quot;, Ürünü Kiraya Veren Meryem Balkan Tasarım Atölyesi &quot;KİRAYA VEREN&quot; ve ürünü kullanmak üzere kiralayan &quot;KİRACI&quot; olarak anılacaktır.</p>
             </section>
 

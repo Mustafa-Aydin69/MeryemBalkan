@@ -144,7 +144,7 @@ export default function GizlilikPolitikasi() {
               <h2 className={sh}>8. İLETİŞİM</h2>
               <p className={`${body} mb-1`}>Gizlilik politikamız hakkında sorularınız için bizimle iletişime geçebilirsiniz.</p>
               <p className={body}>E-posta: meryembalkantasarimatolye@gmail.com</p>
-              <p className={body}>Adres: Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan</p>
+              <p className={body}>Adres: Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan</p>
             </section>
 
             <section>

@@ -88,7 +88,7 @@ export default function AydinlatmaMetni() {
             <section>
               <h2 className={sh}>1. VERİ SORUMLUSU</h2>
               <p className={body}>Veri Sorumlusu: Meryem Balkan Moda Tasarımı</p>
-              <p className={body}>Adres: Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan</p>
+              <p className={body}>Adres: Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan</p>
               <p className={body}>E-posta: meryembalkantasarimatolye@gmail.com</p>
             </section>
 
@@ -162,7 +162,7 @@ export default function AydinlatmaMetni() {
               <h2 className={sh}>7. BAŞVURU YOLLARI</h2>
               <p className={`${body} mb-3`}>Haklarınızı kullanmak için aşağıdaki yollarla başvurabilirsiniz:</p>
               <ul className="space-y-2">
-                {['Yazılı başvuru: Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan', 'E-posta: meryembalkantasarimatolye@gmail.com', 'Web sitesi iletişim formu'].map((item) => (
+                {['Yazılı başvuru: Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan', 'E-posta: meryembalkantasarimatolye@gmail.com', 'Web sitesi iletişim formu'].map((item) => (
                   <li key={item} className={li}><span className={dot}></span><span>{item}</span></li>
                 ))}
               </ul>
@@ -177,7 +177,7 @@ export default function AydinlatmaMetni() {
               <h2 className={sh}>9. İLETİŞİM</h2>
               <p className={`${body} mb-1`}>Bu aydınlatma metni ile ilgili sorularınız için:</p>
               <p className={body}>E-posta: meryembalkantasarimatolye@gmail.com</p>
-              <p className={body}>Adres: Atatürk Mahallesi, Muhsin Yazıcıoğlu Caddesi No: 15/B, Merkez / Erzincan</p>
+              <p className={body}>Adres: Atatürk Mahallesi, Zübeyde Hanım Caddesi No: 5/B, Merkez / Erzincan</p>
             </section>
           </div>
         </div>
