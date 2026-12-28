@@ -55,7 +55,7 @@ async function loadProduct({ params }: PageProps) {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const data = await loadProduct(props);
-  if (!data) return noIndex;
+  if (!data) return { title: 'Sayfa bulunamadı', ...noIndex };
   // Built from the product, not from the address: "/portfolio/62-old-name" also
   // opens this page, and Google should count both as one.
   return productMetadata(data.product, createSlug(data.product.id, data.product.title));
