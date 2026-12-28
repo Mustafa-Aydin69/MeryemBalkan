@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FALLBACK_IMAGE } from '../utils/parseImages';
 import type { ProductDetailProduct } from './catalog';
 
 export const SITE_URL = 'https://meryembalkan.com.tr';
@@ -44,7 +45,7 @@ const productPath = (slug: string) => `/portfolio/${slug}`;
 const isVideo = (address: string) => /\.(mp4|webm|mov|avi|mkv)$/i.test(address);
 // File names from WhatsApp contain spaces; new URL encodes them exactly once.
 const photosOf = (product: ProductDetailProduct) =>
-  product.images.filter((image) => !isVideo(image)).map((image) => new URL(image).href);
+  product.images.filter((image) => !isVideo(image) && !image.endsWith(FALLBACK_IMAGE)).map((image) => new URL(image).href);
 
 const nameOf = (product: ProductDetailProduct) => product.title.trim();
 
@@ -73,6 +74,7 @@ export function productMetadata(product: ProductDetailProduct, slug: string): Me
 
 export function productJsonLd(product: ProductDetailProduct, slug: string): object[] {
   const url = SITE_URL + productPath(slug);
+  const photos = photosOf(product);
   const crumbs = [['Anasayfa', SITE_URL], ['Elbiseler', `${SITE_URL}/portfolio`], [nameOf(product), url]];
   return [
     {
@@ -80,7 +82,8 @@ export function productJsonLd(product: ProductDetailProduct, slug: string): obje
       '@type': 'Product',
       name: nameOf(product),
       description: productText(product),
-      image: photosOf(product),
+      // Without a photo the field is left out: Google would show any other picture as this dress.
+      ...(photos.length > 0 && { image: photos }),
       url,
       category: CATEGORY_NAMES[product.category] ?? product.category,
       brand: { '@type': 'Brand', name: SITE_NAME },

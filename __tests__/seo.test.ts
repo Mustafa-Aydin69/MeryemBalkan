@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Metadata } from 'next';
+import { FALLBACK_IMAGE } from '../app/utils/parseImages';
 
 vi.mock('next/cache', () => ({ unstable_cache: (read: unknown) => read }));
 vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://supabase.test');
@@ -18,6 +19,7 @@ const videoOnly = {
   ...blush, id: 7, title: 'Video Only', category: 'Abiye', priceLabel: 'sorunuz ₺', priceNum: null,
   description: 'Işıltılı abiye </script><b>kalın</b>', images: [`${CDN}/x.mp4`],
 };
+const noImages = { ...blush, images: [`${CDN}/${FALLBACK_IMAGE}`] };
 const ogImage = (metadata: Metadata) => ([metadata.openGraph?.images].flat()[0] as string | undefined);
 
 describe('pageMetadata', () => {
@@ -62,6 +64,7 @@ describe('productMetadata', () => {
   it('shares the first photo with a valid address, or the general picture when there is none', () => {
     expect(ogImage(metadata)).toBe(`${CDN}/a%20b%20(1).jpeg`);
     expect(ogImage(productMetadata(videoOnly, 's'))).toBe('/images/paylasim.jpg');
+    expect(ogImage(productMetadata(noImages, 's'))).toBe('/images/paylasim.jpg');
   });
 });
 
@@ -76,6 +79,11 @@ describe('productJsonLd', () => {
     });
     expect(breadcrumb['@type']).toBe('BreadcrumbList');
     expect(breadcrumb.itemListElement.map((entry: any) => entry.name)).toEqual(['Anasayfa', 'Elbiseler', 'Blush Dream']);
+  });
+
+  it('names no picture when the product has no photo of its own', () => {
+    expect(productJsonLd(videoOnly, 's')[0]).not.toHaveProperty('image');
+    expect(productJsonLd(noImages, 's')[0]).not.toHaveProperty('image');
   });
 
   it('makes no offer when the price is unreadable', () => {

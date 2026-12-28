@@ -2,7 +2,7 @@
 // data is public, so there is no reason to bypass row level security for it.
 import { createClient } from '@supabase/supabase-js';
 import { unstable_cache } from 'next/cache';
-import { parseImages } from '../utils/parseImages';
+import { FALLBACK_IMAGE, parseImages } from '../utils/parseImages';
 import { createSlug } from '../utils/slugUtils';
 import { parsePrice } from './parsePrice';
 
@@ -11,7 +11,6 @@ import { parsePrice } from './parsePrice';
 export const CATALOG_TAG = 'catalog';
 const CACHE_OPTIONS = { revalidate: 60, tags: [CATALOG_TAG] };
 
-const FALLBACK_IMAGE = '1760034813002_Meryem_Balkan_Logo.jpg';
 const LIST_FIELDS = 'id, title, collection, category, year, price, colors, images';
 
 export interface CatalogItem {
