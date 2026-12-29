@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import LoginModal from './components/LoginModal';
+import InstagramCardMedia from './components/InstagramCardMedia';
 import { useState, useEffect, useRef } from 'react';
 import { useDarkMode } from './hooks/useDarkMode';
 
@@ -10,6 +11,11 @@ const SecureAdminLogin = dynamic(
   () => import('./components/SecureAdminLogin'),
   { ssr: false, loading: () => null }
 );
+
+const MEDIA_BASE = [
+  process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || 'https://cdn.meryembalkan.com.tr',
+  process.env.NEXT_PUBLIC_R2_BUCKET_NAME || 'urunler',
+].map((part) => part.replace(/^\/|\/$/g, '')).join('/');
 
 export default function HomeClient() {
   const [visibleImages, setVisibleImages] = useState<Set<number>>(new Set());
@@ -34,6 +40,8 @@ export default function HomeClient() {
   const isDragging = useRef(false);
   const wheelLock = useRef(false);
   const coverflowRef = useRef<HTMLDivElement>(null);
+  // null until the strip comes near the screen for the first time: nothing is loaded before that.
+  const [isStripNear, setIsStripNear] = useState<boolean | null>(null);
   
 
   const typingWords = [
@@ -55,8 +63,8 @@ export default function HomeClient() {
       buttonLink: "/portfolio",
       secondButtonText: "İletişime Geç",
       secondButtonLink: "/iletisim",
-      video: "https://cdn.meryembalkan.com.tr/urunler/Giris_Kismi_Video_4k_h264.mp4",
-      videoHevc: "https://cdn.meryembalkan.com.tr/urunler/Giris_Kismi_Video_4k_hevc.mp4"
+      video: `${MEDIA_BASE}/Giris_1080p.mp4`,
+      image: "/images/home/giris-kapak.webp"
     },
     {
       id: 1,
@@ -64,7 +72,7 @@ export default function HomeClient() {
       description: "Düğün gününüzü unutulmaz kılacak, size özel tasarımlar.",
       buttonText: "Hemen İncele",
       buttonLink: "/portfolio?category=gelinlik",
-      image: "images/Anasayfa/GelinlikYeni.jpg"
+      image: "/images/home/gelinlik.webp"
     },
     {
       id: 2,
@@ -72,7 +80,7 @@ export default function HomeClient() {
       description: "Nişan günü için özel tasarlanmış zarif ve romantik elbiselerle unutulmaz anlar yaşayın.",
       buttonText: "Hemen İncele",
       buttonLink: "/portfolio?category=nisanlik",
-      image: "images/Anasayfa/NisanlikYeni.jpg"
+      image: "/images/home/nisanlik.webp"
     },
     {
       id: 3,
@@ -80,7 +88,7 @@ export default function HomeClient() {
       description: "Özel tasarımlar, zarif detaylarla birleşiyor. Kına gecenizde sizi yansıtan benzersiz parçalar.",
       buttonText: "Hemen İncele",
       buttonLink: "/portfolio?category=kinalik",
-      image: "images/hf_20260806_205619_c497b454-bb51-474e-93cf-00705dd8469a.png"
+      image: "/images/home/kinalik.webp"
     },
     {
       id: 4,
@@ -88,7 +96,7 @@ export default function HomeClient() {
       description: "Özel anlarında dikkatleri üzerinizde toplamak için tasarlanmış abiyeler.",
       buttonText: "Hemen İncele",
       buttonLink: "/portfolio?category=abiye",
-      image: "images/Anasayfa/Abiye.jpg"
+      image: "/images/home/abiye.webp"
     },
     {
       id: 5,
@@ -96,7 +104,7 @@ export default function HomeClient() {
       description: "Gecenin ritmini yakalayın! After party koleksiyonumuz, şıklığı ve rahatlığı bir araya getiriyor.",
       buttonText: "Hemen İncele",
       buttonLink: "/portfolio?category=after-party",
-      image: "images/Anasayfa/FirstYeni.jpg"
+      image: "/images/home/after-party.webp"
     },
   ];
 
@@ -263,6 +271,18 @@ export default function HomeClient() {
   }, [instagramPosts.length]);
 
   useEffect(() => {
+    const el = coverflowRef.current;
+    if (!el || instagramPosts.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsStripNear((before) => (entry.isIntersecting ? true : before === null ? null : false)),
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [instagramPosts.length]);
+
+  useEffect(() => {
     if (!isClient) return;
     const check = () => setSliderMode(window.innerWidth < 640 ? 'mobile' : 'desktop');
     check();
@@ -331,21 +351,19 @@ export default function HomeClient() {
               ></div>
               {image.video ? (
                 <video
+                  src={image.video}
+                  poster={image.image}
                   autoPlay
                   muted
                   loop
                   playsInline
                   className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${visibleImages.has(image.id) ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
-                >
-                  {image.videoHevc && (
-                    <source src={image.videoHevc} type="video/mp4; codecs=hvc1" />
-                  )}
-                  <source src={image.video} type="video/mp4; codecs=avc1.640033" />
-                </video>
+                />
               ) : (
                 <img
                   src={image.image}
                   alt={image.title}
+                  loading="lazy"
                   className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${visibleImages.has(image.id) ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
                 />
               )}
@@ -406,8 +424,6 @@ export default function HomeClient() {
       {/* Instagram Feed — Coverflow Slider */}
       {instagramPosts.length > 0 && (() => {
         const total = instagramPosts.length;
-        const r2Base = (process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || 'https://cdn.meryembalkan.com.tr').replace(/\/$/, '');
-        const r2Bucket = (process.env.NEXT_PUBLIC_R2_BUCKET_NAME || 'urunler').replace(/^\//, '');
 
         return (
           <section
@@ -543,8 +559,12 @@ export default function HomeClient() {
                     zIndex = 10; opacity = 0;
                   }
 
-                  const src = `${r2Base}/${r2Bucket}/${post.image_path}`;
+                  const src = `${MEDIA_BASE}/${post.image_path}`;
                   const isCenter = offset === 0;
+                  const lastShown = sliderMode === 'desktop' ? 2 : 1;
+                  // One card more than is shown, so that the next one is ready when it slides in.
+                  const isLoaded = isStripNear !== null && Math.abs(offset) <= lastShown + 1;
+                  const isPlaying = isStripNear === true && Math.abs(offset) <= lastShown;
                   const isVid = /\.(mp4|webm|mov|avi|mkv)$/i.test(post.image_path);
 
                   return (
@@ -567,19 +587,7 @@ export default function HomeClient() {
                       }`}
                       style={{ transform, zIndex, opacity, filter }}
                     >
-                      {isVid ? (
-                        <video
-                          src={src}
-                          className="w-full h-full object-cover"
-                          muted
-                          loop
-                          playsInline
-                          autoPlay
-                          draggable={false}
-                        />
-                      ) : (
-                        <img src={src} alt="" className="w-full h-full object-cover" draggable={false} />
-                      )}
+                      <InstagramCardMedia src={src} isVideo={isVid} load={isLoaded} playing={isPlaying} />
                       {/* Merkez kart — Instagram linkine yönlendir */}
                       {isCenter && (
                         <a
@@ -724,7 +732,7 @@ export default function HomeClient() {
           aria-label="Yetkili Erişim"
         >
           <img 
-            src="/images/Anasayfa/Meryem_Balkan_Logo.jpg" 
+            src="/images/logo.webp" 
             alt="" 
             className="w-full h-full object-contain rounded-full"
           />

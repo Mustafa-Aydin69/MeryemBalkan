@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     "Meryem Balkan"
   ],
   icons: {
-    icon: "/images/Anasayfa/Meryem_Balkan_Logo.jpg",
+    icon: "/images/icon-512.png",
   },
   openGraph: {
     title: "Erzincan Gelinlik ve Abiye Kiralama | Meryem Balkan",

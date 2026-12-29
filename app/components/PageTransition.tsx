@@ -34,7 +34,7 @@ export default function PageTransition() {
             transition={{ duration: 1.6, ease: [0.25, 0.1, 0.25, 1] }} // cubic bezier easing
           >
             <Image
-              src="/images/Anasayfa/Meryem_Balkan_Logo.jpg"
+              src="/images/logo.webp"
               alt="Logo"
               width={280}
               height={280}

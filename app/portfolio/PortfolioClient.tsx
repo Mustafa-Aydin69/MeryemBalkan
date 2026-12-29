@@ -17,7 +17,7 @@ const getR2BaseUrl = () => {
   return `${base.replace(/\/$/, "")}/${bucket.replace(/^\//, "")}/`;
 };
 
-const LOGO = '/images/Anasayfa/Meryem_Balkan_Logo.jpg';
+const LOGO = '/images/logo.webp';
 const showLogo = (img: HTMLImageElement) => {
   // The logo itself may fail too; setting it again would start an endless loop.
   if (!img.src.endsWith(LOGO)) img.src = LOGO;
@@ -41,6 +41,8 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
   const [hasCartItems, setHasCartItems] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const [hoveredProduct, setHoveredProduct] = useState<number | null>(null);
+  // The other photos are only shown under the mouse, so they are not downloaded before that.
+  const [openedProducts, setOpenedProducts] = useState<Set<number>>(new Set());
   const [currentImageIndex, setCurrentImageIndex] = useState<{ [key: number]: number }>({});
   const imageIntervalRef = useRef<{ [key: number]: NodeJS.Timeout }>({});
   const hasCompletedCycle = useRef<{ [key: number]: boolean }>({});
@@ -162,10 +164,11 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
     };
   }, []);
 
-  const handleMouseEnter = (productId: number, images: string[]) => {
+  const handleMouseEnter = (card: HTMLElement, productId: number, images: string[]) => {
     if (!images || images.length <= 1) return;
 
     setHoveredProduct(productId);
+    setOpenedProducts(prev => (prev.has(productId) ? prev : new Set(prev).add(productId)));
     setCurrentImageIndex(prev => ({ ...prev, [productId]: 0 }));
     hasCompletedCycle.current[productId] = false;
 
@@ -173,6 +176,9 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
       setCurrentImageIndex(prev => {
         const currentIndex = prev[productId] || 0;
         const nextIndex = (currentIndex + 1) % images.length;
+
+        // On a slow connection the next photo may still be on its way; a blank card is worse than waiting.
+        if (!card.querySelectorAll('img')[nextIndex]?.complete) return prev;
 
         // Eğer başa döndüyse (0'a geldiyse) ve daha önce döngü tamamlanmışsa
         if (nextIndex === 0 && hasCompletedCycle.current[productId]) {
@@ -589,7 +595,7 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
                     className={`group cursor-pointer transition-all duration-1000 ease-out ${visibleProducts.has(item.id) ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-95'}`}
                     data-product-shop
                     data-product-id={item.id}
-                    onMouseEnter={() => handleMouseEnter(item.id, item.images)}
+                    onMouseEnter={(e) => handleMouseEnter(e.currentTarget, item.id, item.images)}
                     onMouseLeave={() => handleMouseLeave(item.id)}
                   >
                     <div className="relative overflow-hidden mb-4">
@@ -598,10 +604,12 @@ export default function PortfolioClient({ products }: { products: CatalogItem[] 
                       {/* Image Container with Crossfade */}
                       <div className="relative w-full aspect-[3/4] overflow-hidden">
                         {item.images && item.images.length > 0 ? (
-                          item.images.map((img: string, imgIndex: number) => (
+                          (openedProducts.has(item.id) ? item.images : item.images.slice(0, 1)).map((img: string, imgIndex: number) => (
                             <img
                               key={imgIndex}
                               src={getImageUrl(item, imgIndex)}
+                              // The first photo waits until it comes near the screen, the others are wanted at once.
+                              loading={imgIndex === 0 ? 'lazy' : 'eager'}
                               alt={`${item.title} - ${imgIndex + 1}`}
                               // The list arrives as HTML, so an image can fail before React listens for onError.
                               ref={(img) => { if (img?.complete && img.naturalWidth === 0) showLogo(img); }}
